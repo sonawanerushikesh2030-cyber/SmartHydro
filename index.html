@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartHydro · Growing Greens with RO Reject Water</title>
+  <meta name="description" content="SmartHydro: an ESP32-controlled, four-tier zigzag hydroponic rig that reuses RO reject water. Project notebook by Rushikesh Sonawane, Group 18, Sanjivani University.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ SIDE RAIL NAV ============ -->
+  <aside class="rail" id="rail">
+    <a href="#top" class="rail-logo" aria-label="Back to top">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c8 6 12 12 12 19a12 12 0 0 1-24 0C8 16 12 10 20 4z" fill="currentColor"/><path d="M20 14v22M20 24l-6-5M20 29l6-5" stroke="#f6f1e7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </a>
+    <nav class="rail-nav">
+      <a href="#story" data-label="Story">01</a>
+      <a href="#flow" data-label="Flow">02</a>
+      <a href="#brain" data-label="Control">03</a>
+      <a href="#simulator" data-label="Simulator">04</a>
+      <a href="#build" data-label="Build">05</a>
+      <a href="#twin" data-label="CAD">06</a>
+      <a href="#makerspace" data-label="Makerspace">07</a>
+      <a href="#archive" data-label="Archive">08</a>
+    </nav>
+    <button class="rail-toggle" id="menuBtn" aria-label="Open menu">☰</button>
+  </aside>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="kicker">Field notebook · Group 18 · Sanjivani University</p>
+        <h1>Lettuce from<br><em>leftover</em> water.</h1>
+        <p class="lede">SmartHydro takes the reject stream from an RO purifier, water that normally goes down the drain, and pumps it through four zigzag PVC channels feeding about twenty plants. An ESP32 runs the pump using live sensor readings.</p>
+        <div class="hero-cta">
+          <a href="#flow" class="btn btn-solid">How it works</a>
+          <a href="#build" class="btn btn-line">Watch it being built</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="assets/images/workshop_full_rig_assembled.jpg" alt="The finished SmartHydro rig standing on campus">
+        <figcaption>The finished rig on campus. MS frame, four 3″ PVC channels, gravity return.</figcaption>
+        <span class="stamp">Prototype<br>built ✓</span>
+      </figure>
+    </header>
+
+    <!-- ============ STAT STRIP ============ -->
+    <section class="stats" aria-label="Key numbers">
+      <div><b>20</b><span>plants in net cups</span></div>
+      <div><b>4</b><span>zigzag growing tiers</span></div>
+      <div><b>4×4×2</b><span>ft welded MS frame</span></div>
+      <div><b>1100</b><span>L/h submersible pump</span></div>
+      <div><b>40/65</b><span>% moisture on / off</span></div>
+    </section>
+
+    <!-- ============ 01 STORY ============ -->
+    <section class="chapter" id="story">
+      <div class="chapter-head">
+        <span class="chapter-no">01</span>
+        <h2>Why we built it</h2>
+      </div>
+      <div class="story-grid">
+        <article class="note note-problem">
+          <h3>The leak nobody notices</h3>
+          <p>Every RO purifier in an office, hostel or college produces reject water along with the clean water, and that reject water usually goes straight down the drain. Across a whole campus, that adds up to hundreds of litres a day.</p>
+        </article>
+        <article class="note note-idea">
+          <h3>The idea</h3>
+          <p>Use the reject water that's still suitable for plants. Grow crops without soil, recirculate the same water, and let a microcontroller decide when the pump runs so nobody has to watch it.</p>
+        </article>
+        <article class="note note-goals">
+          <h3>What we set out to do</h3>
+          <ul class="check">
+            <li>Reuse suitable RO reject water instead of wasting it</li>
+            <li>Grow ~20 plants soil-free in four horizontal 3″ PVC pipes</li>
+            <li>Switch the pump automatically from root-zone moisture</li>
+            <li>Track reservoir temperature with a waterproof probe</li>
+            <li>Protect the pump from running dry</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 02 FLOW ============ -->
+    <section class="chapter chapter-dark" id="flow">
+      <div class="chapter-head">
+        <span class="chapter-no">02</span>
+        <h2>Follow a drop of water</h2>
+      </div>
+      <div class="flow-layout">
+        <div class="flow-diagram">
+          <svg viewBox="0 0 520 460" role="img" aria-label="Water flow diagram: pump lifts water to the top pipe, it cascades through four zigzag tiers and drains back to the bucket">
+            <!-- frame -->
+            <rect x="40" y="30" width="320" height="400" rx="4" class="frame"/>
+            <!-- pipes -->
+            <g class="pipes">
+              <rect x="60"  y="70"  width="260" height="26" rx="13"/>
+              <rect x="80"  y="160" width="260" height="26" rx="13"/>
+              <rect x="60"  y="250" width="260" height="26" rx="13"/>
+              <rect x="80"  y="340" width="260" height="26" rx="13"/>
+            </g>
+            <!-- plants -->
+            <g class="plants">
+              <circle cx="100" cy="66" r="7"/><circle cx="150" cy="66" r="7"/><circle cx="200" cy="66" r="7"/><circle cx="250" cy="66" r="7"/><circle cx="300" cy="66" r="7"/>
+              <circle cx="120" cy="156" r="7"/><circle cx="170" cy="156" r="7"/><circle cx="220" cy="156" r="7"/><circle cx="270" cy="156" r="7"/><circle cx="320" cy="156" r="7"/>
+              <circle cx="100" cy="246" r="7"/><circle cx="150" cy="246" r="7"/><circle cx="200" cy="246" r="7"/><circle cx="250" cy="246" r="7"/><circle cx="300" cy="246" r="7"/>
+              <circle cx="120" cy="336" r="7"/><circle cx="170" cy="336" r="7"/><circle cx="220" cy="336" r="7"/><circle cx="270" cy="336" r="7"/><circle cx="320" cy="336" r="7"/>
+            </g>
+            <!-- water path -->
+            <path class="water" d="M455 400 V40 H330 V83 H70 V120 H70 V173 H330 V210 H330 V263 H70 V300 H70 V353 H330 V395 H430"/>
+            <!-- bucket -->
+            <path d="M410 380 h90 l-8 70 h-74 z" class="bucket"/>
+            <rect x="440" y="415" width="30" height="22" rx="3" class="pump"/>
+            <!-- labels -->
+            <text x="470" y="30" class="lbl">riser</text>
+            <text x="455" y="375" class="lbl" text-anchor="middle">reservoir</text>
+            <text x="455" y="447" class="lbl sm" text-anchor="middle">pump</text>
+            <text x="190" y="118" class="lbl sm" text-anchor="middle">tier 1 · front</text>
+            <text x="210" y="208" class="lbl sm" text-anchor="middle">tier 2 · back</text>
+            <text x="190" y="298" class="lbl sm" text-anchor="middle">tier 3 · front</text>
+            <text x="210" y="388" class="lbl sm" text-anchor="middle">tier 4 · back</text>
+          </svg>
+        </div>
+        <ol class="flow-steps">
+          <li><b>Lift.</b> The 18 W submersible pump in the floor bucket pushes nutrient solution up the riser pipe to tier 1.</li>
+          <li><b>Cascade.</b> Elbow hoses carry the water down tier by tier. The pipes alternate front–back–front–back, 9″ (228.6 mm) apart vertically.</li>
+          <li><b>Feed.</b> Roots hanging from the net cups pick up water and nutrients along each 3″ channel, five plants per pipe.</li>
+          <li><b>Return.</b> A straight drain from tier 4 lets the excess fall back into the bucket under gravity. It's a closed loop, so nothing is wasted.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 03 BRAIN ============ -->
+    <section class="chapter" id="brain">
+      <div class="chapter-head">
+        <span class="chapter-no">03</span>
+        <h2>The control box</h2>
+      </div>
+      <p class="intro">Six parts make up the electronics. The table lists each part and the ESP32 pin it uses. Hover a row to see its photo.</p>
+      <div class="brain-layout">
+        <table class="bom">
+          <thead><tr><th>Part</th><th>Role</th><th>Pin</th></tr></thead>
+          <tbody>
+            <tr data-img="assets/images/electronics/01_hw_esp32_microcontroller_board.jpg"><td><b>ESP32 WROOM-32</b><small>38-pin · dual-core 240 MHz</small></td><td>Reads every sensor and makes the pump decision</td><td class="mono">—</td></tr>
+            <tr data-img="assets/images/electronics/03_hw_moisture_sensor_module.jpg"><td><b>Moisture probe + LM393</b><small>HW-103 v1.2</small></td><td>Root-zone moisture in the top channel</td><td class="mono">GPIO 34</td></tr>
+            <tr data-img="assets/images/electronics/04_hw_ds18b20_temperature_probe.jpg"><td><b>DS18B20 probe</b><small>1-Wire · ±0.5 °C</small></td><td>Solution temperature in the reservoir</td><td class="mono">GPIO 4</td></tr>
+            <tr data-img="assets/images/electronics/06_hw_water_level_sensor_hw038.jpg"><td><b>Water level sensor</b><small>HW-038</small></td><td>Run-dry guard for the pump</td><td class="mono">GPIO 35</td></tr>
+            <tr data-img="assets/images/electronics/02_hw_relay_module_5v.jpg"><td><b>5 V relay module</b><small>JQC-3F-05VDC-C · 10 A</small></td><td>Isolated switching of pump power</td><td class="mono">GPIO 26</td></tr>
+            <tr data-img="assets/images/electronics/05_hw_submersible_water_pump.jpg"><td><b>Submersible pump</b><small>18 W · 1100 L/h · Hmax 1.8 m</small></td><td>Lifts solution to tier 1</td><td class="mono">relay</td></tr>
+          </tbody>
+        </table>
+        <figure class="bom-preview">
+          <img id="bomImg" src="assets/images/electronics/01_hw_esp32_microcontroller_board.jpg" alt="Selected electronic component">
+        </figure>
+      </div>
+
+      <div class="logic">
+        <h3>The decision, in plain code</h3>
+<pre><code><span class="c">// runs every loop on the ESP32</span>
+moisture = read(GPIO_34);      level = read(GPIO_35);
+
+<span class="k">if</span> (level is LOW)            pump = OFF;   <span class="c">// never run dry</span>
+<span class="k">else if</span> (moisture &lt;= 40%)    pump = ON;    <span class="c">// roots are thirsty</span>
+<span class="k">else if</span> (moisture &gt;= 65%)    pump = OFF;   <span class="c">// roots get air</span>
+<span class="c">// between 40 and 65 → keep the last state (hysteresis)</span>
+
+digitalWrite(GPIO_26, pump);</code></pre>
+      </div>
+    </section>
+
+    <!-- ============ 04 SIMULATOR ============ -->
+    <section class="chapter chapter-mint" id="simulator">
+      <div class="chapter-head">
+        <span class="chapter-no">04</span>
+        <h2>Try the logic yourself</h2>
+      </div>
+      <p class="intro">Move the sliders to see what the controller would do. Watch the band between 40 % and 65 %: there the pump keeps whatever state it was already in.</p>
+      <div class="sim">
+        <div class="sim-controls">
+          <label>Root-zone moisture <output id="mOut">55%</output>
+            <input type="range" id="moist" min="0" max="100" value="55">
+          </label>
+          <label>Reservoir level <output id="lOut">OK</output>
+            <input type="range" id="level" min="0" max="100" value="70">
+          </label>
+          <div class="band"><span style="left:0;width:40%" class="on">ON zone</span><span style="left:40%;width:25%" class="hold">hold</span><span style="left:65%;width:35%" class="off">OFF zone</span></div>
+        </div>
+        <div class="sim-readout">
+          <div class="pump-dial" id="pumpDial"><span id="pumpState">OFF</span><small>pump</small></div>
+          <p id="pumpWhy">Moisture is in the hold band, so the pump stays as it was.</p>
+          <p class="mono small">GPIO 26 → <b id="gpio">LOW</b></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 BUILD ============ -->
+    <section class="chapter" id="build">
+      <div class="chapter-head">
+        <span class="chapter-no">05</span>
+        <h2>From scrap pipe to finished rig</h2>
+      </div>
+      <p class="intro">Everything was cut, welded and drilled by hand in the university workshop. Scroll sideways through the build →</p>
+      <div class="timeline" id="timeline">
+        <article><img src="assets/images/workshop_cutting_frame.jpg" alt="Cutting MS pipe"><span>Day 1</span><h4>Chop-saw cuts</h4><p>20 mm MS square tube cut to length for the 4×4×2 ft frame.</p></article>
+        <article><img src="assets/images/workshop_welding_frame.jpg" alt="Welding the frame"><span>Day 2</span><h4>Arc-welding the box</h4><p>Base and uprights welded square on the shop table.</p></article>
+        <article><img src="assets/images/workshop_welding_brackets.jpg" alt="Welding brackets"><span>Day 3</span><h4>Saddle brackets</h4><p>Pipe brackets welded in a front/back zigzag.</p></article>
+        <article><img src="assets/images/workshop_marking_pvc_pipes.jpg" alt="Marking PVC"><span>Day 4</span><h4>Marking the pitch</h4><p>Five evenly spaced cup positions marked on each 3″ pipe.</p></article>
+        <article><img src="assets/images/workshop_cutting_pvc_slots.jpg" alt="Cutting slots"><span>Day 4</span><h4>Cutting & fit check</h4><p>Holes cut, and every net cup test-fitted.</p></article>
+        <article><img src="assets/images/workshop_finished_pvc_pipes.jpg" alt="Finished pipes"><span>Day 5</span><h4>Four channels ready</h4><p>End caps and hose barbs fitted on all four pipes.</p></article>
+        <article><img src="assets/images/workshop_polishing_frame.jpg" alt="Polishing"><span>Day 6</span><h4>Grinding & polishing</h4><p>Weld slag and burrs removed with emery paper.</p></article>
+        <article><img src="assets/images/workshop_painting_frame.jpg" alt="Painting"><span>Day 6</span><h4>Protective paint</h4><p>Spray coat to keep rust away in humid conditions.</p></article>
+        <article><img src="assets/images/workshop_frame_pipes_structure.jpg" alt="Frame with pipes"><span>Day 7</span><h4>Pipes on the stand</h4><p>Channels mounted and hoses routed between tiers.</p></article>
+        <article><img src="assets/images/workshop_full_rig_assembled.jpg" alt="Assembled rig"><span>Done</span><h4>Ready to grow</h4><p>Full rig assembled and leak-checked on campus.</p></article>
+      </div>
+      <div class="timeline-nav">
+        <button data-dir="-1" aria-label="Scroll back">←</button>
+        <button data-dir="1" aria-label="Scroll forward">→</button>
+      </div>
+
+      <div class="video-block">
+        <div>
+          <h3>It works: see the water move</h3>
+          <p>Live demo of the physical rig: the pump starts, water climbs the riser, then runs down all four tiers and back into the bucket.</p>
+        </div>
+        <video controls preload="metadata" poster="assets/images/workshop_full_rig_assembled.jpg">
+          <source src="assets/videos/smart_hydro_physical_demo_v2.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+
+    <!-- ============ 06 DIGITAL TWIN ============ -->
+    <section class="chapter chapter-dark" id="twin">
+      <div class="chapter-head">
+        <span class="chapter-no">06</span>
+        <h2>The digital twin</h2>
+      </div>
+      <p class="intro">We modelled the whole rig in SOLIDWORKS before cutting any metal: the master assembly <span class="mono">Assem_final.SLDASM</span>, two sub-assemblies and 20 parts.</p>
+      <div class="twin-hero">
+        <img src="assets/images/cad_assem_final_elevation.jpg" alt="SOLIDWORKS master assembly">
+        <dl>
+          <div><dt>Frame</dt><dd>4′ W × 4′ H × 2′ D welded MS square tube</dd></div>
+          <div><dt>Channels</dt><dd>4 × 3″ PVC, alternating front / back</dd></div>
+          <div><dt>Vertical pitch</dt><dd>9″ (228.6 mm) centre-to-centre</dd></div>
+          <div><dt>Capacity</dt><dd>5 net cups per pipe → 20 plants</dd></div>
+          <div><dt>Reservoir</dt><dd>Floor bucket, right of the frame</dd></div>
+          <div><dt>Plumbing</dt><dd>Riser → elbow loops → straight drain</dd></div>
+        </dl>
+      </div>
+      <div class="parts-grid" id="partsGrid"></div>
+    </section>
+
+    <!-- ============ 07 MAKERSPACE ============ -->
+    <section class="chapter" id="makerspace">
+      <div class="chapter-head">
+        <span class="chapter-no">07</span>
+        <h2>Skills from the makerspace</h2>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="active" data-tab="print">3D printing</button>
+        <button role="tab" data-tab="laser">Laser cutting</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-print">
+        <div class="skill-cols">
+          <div>
+            <h3>Additive manufacturing</h3>
+            <p>Printed on Bambu Lab A1 and P1S machines and sliced in Bambu Studio, using 0.12 mm fine and 0.20 mm standard layer profiles. The filament was Numakers PLA+ 1.75 mm, kept vacuum-sealed with desiccant so it stayed dry.</p>
+            <ul class="tags"><li>Bambu A1 / P1S</li><li>Bambu Studio</li><li>PLA+ / Silk PLA+</li><li>Batch plates</li><li>Organic models</li></ul>
+          </div>
+          <div class="mosaic" data-set="print"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-laser">
+        <div class="skill-cols">
+          <div>
+            <h3>CO₂ laser cutting & engraving</h3>
+            <p>Cut and engraved on an SIL industrial CO₂ flatbed laser with a 1200 × 900 mm honeycomb bed. Jobs were prepared in LaserCAD V8, with red layers for cutting and black for engraving, using the material chart's power/speed settings for acrylic, MDF and more.</p>
+            <ul class="tags"><li>SIL CO₂ laser</li><li>LaserCAD V8</li><li>Acrylic 2–18 mm</li><li>MDF</li><li>DSP controller</li></ul>
+          </div>
+          <div class="mosaic" data-set="laser"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 08 ARCHIVE ============ -->
+    <section class="chapter chapter-paper" id="archive">
+      <div class="chapter-head">
+        <span class="chapter-no">08</span>
+        <h2>Photo archive</h2>
+      </div>
+      <div class="filters" id="filters">
+        <button class="active" data-f="all">Everything</button>
+        <button data-f="build">Workshop</button>
+        <button data-f="cad">CAD</button>
+        <button data-f="elec">Electronics</button>
+        <button data-f="print">3D print</button>
+        <button data-f="laser">Laser</button>
+      </div>
+      <div class="masonry" id="masonry"></div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER / TEAM ============ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <p class="kicker">The team · Group 18</p>
+        <ul class="team">
+          <li>Omkar Chaudhary</li>
+          <li>Sarthak Boste</li>
+          <li>Darshan Mahajan</li>
+          <li>Rushikesh Sonawane</li>
+        </ul>
+        <p>Guided by <b>Dr. Kiran Wakchaure</b><br>Department of Mechanical Engineering, Sanjivani University</p>
+      </div>
+      <div class="footer-side">
+        <p class="big">Smart<em>Hydro</em></p>
+        <p>IoT-based smart hydroponic farming system with automatic water circulation.</p>
+        <p class="small">This version of the site is designed and maintained by Rushikesh Sonawane ·
+          <a href="https://github.com/sonawanerushikesh2030-cyber">GitHub</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" aria-label="Close">×</button>
+    <img alt="">
+    <p></p>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
